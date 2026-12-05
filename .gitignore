@@ -25,3 +25,7 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Dữ liệu mẫu xuất từ notebook EDA (tái tạo được, dung lượng lớn)
+*.parquet
+*.csv.gz
