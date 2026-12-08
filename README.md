@@ -82,13 +82,15 @@ python scripts/train.py --max-rows-per-class 10000   # chạy nhanh hơn
 
 ## Kết quả
 
-Kết quả thực nghiệm (bảng precision/recall/F1 theo từng lớp, confusion matrix) được tạo khi chạy notebook hoặc `scripts/train.py` và lưu trong `results/`. Nhóm cập nhật bảng tóm tắt tại đây sau khi chạy trên dữ liệu CIC-IDS2017 thật.
+Kết quả chạy notebook báo cáo chính trên đủ 8 file CSV của CIC-IDS2017 (mẫu 66.306 flow sau làm sạch; validation và test mỗi tập 9.946 flow, seed 42). Bảng precision/recall/F1 theo từng lớp và confusion matrix nằm trong notebook và `results/metrics/`.
 
-| Mô hình | Accuracy | Macro F1 (val) | Macro F1 (test) |
+| Mô hình | Accuracy (test) | Macro F1 (val) | Macro F1 (test) |
 |---|---|---|---|
-| Random Forest | — | — | — |
-| HistGradientBoosting | — | — | — |
-| Dummy (most frequent) | — | — | — |
+| **HistGradientBoosting** (được chọn) | 0,9984 | **0,9838** | **0,9839** |
+| Random Forest | 0,9968 | 0,9828 | 0,9552 |
+| Dummy (most frequent) | 0,2984 (val) | 0,0766 | — |
+
+Chênh lệch giữa hai mô hình chủ yếu nằm ở lớp hiếm `Infiltration` (5 flow trên test): Random Forest phát hiện 3/5, HistGradientBoosting phát hiện 5/5.
 
 ## Hạn chế
 
