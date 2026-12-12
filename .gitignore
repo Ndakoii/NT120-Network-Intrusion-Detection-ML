@@ -29,3 +29,7 @@ Thumbs.db
 # Dữ liệu mẫu xuất từ notebook EDA (tái tạo được, dung lượng lớn)
 *.parquet
 *.csv.gz
+
+# Dữ liệu bàn giao giữa các notebook làm việc (tạo lại khi chạy 02–04)
+results/splits/
+results/metrics/training_time_*.json
