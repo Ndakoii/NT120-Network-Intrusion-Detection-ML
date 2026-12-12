@@ -31,7 +31,12 @@ CSV (chunk) → đếm nhãn gốc → lấy mẫu ≤ 20.000 flow/nhóm → EDA
 ```text
 NT120-Network-Intrusion-Detection-ML/
 ├── notebooks/
-│   └── NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb   # Notebook báo cáo chính (13 mục, chạy trên Colab)
+│   ├── NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb   # Notebook báo cáo chính (13 mục, chạy trên Colab)
+│   ├── 01_Dataset_EDA.ipynb           # Mục 3: kiểm tra dataset, EDA → lưu mẫu df
+│   ├── 02_Preprocessing.ipynb         # Mục 4: làm sạch, chia tập → lưu results/splits/
+│   ├── 03_HistGradientBoosting.ipynb  # Mục 5.3.2: huấn luyện HGB → lưu mô hình
+│   ├── 04_RandomForest.ipynb          # Mục 5.3.1: huấn luyện RF → lưu mô hình
+│   └── 05_Model_Comparison.ipynb      # Mục 5.2, 5.4, 6, 7, 11: so sánh, đánh giá test
 ├── src/nids/                  # Code pipeline tách module, dùng lại được
 │   ├── config.py              # Seed, đường dẫn, siêu tham số chia tập
 │   ├── data.py                # Đọc CSV theo chunk, ánh xạ nhãn, lấy mẫu
