@@ -21,6 +21,7 @@ data/raw/MachineLearningCSV/
 ```
 
 Code tự tìm mọi file `.csv` trong thư mục (kể cả thư mục con), nên tên file có thể khác đôi chút.
+Các notebook đọc toàn bộ `data/raw/`, nên đặt CSV thẳng trong `data/raw/` cũng được; khi đó chạy script bằng `python scripts/train.py --data-dir data/raw`.
 
 ## Trên Google Colab
 
