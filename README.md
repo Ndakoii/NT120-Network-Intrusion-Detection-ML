@@ -20,7 +20,7 @@ Phân loại đa lớp các luồng mạng (flow) trong bộ dữ liệu [CIC-ID
 
 ```text
 8 file CSV (đọc theo chunk) → đếm nhãn gốc + thống kê chất lượng trên toàn bộ 2,83 triệu flow
-  → lấy mẫu ≤ 20.000 flow / nhóm (seed 42) → EDA
+  → giữ toàn bộ flow (tùy chọn giới hạn số flow / nhóm) → EDA
   → ánh xạ 6 nhóm nhãn + xử lý Inf/NaN + loại bản ghi trùng
   → chia phân tầng 70 / 15 / 15
   → Pipeline(Median Imputer → Classifier), trọng số lớp cho mất cân bằng
@@ -32,8 +32,8 @@ Phân loại đa lớp các luồng mạng (flow) trong bộ dữ liệu [CIC-ID
 ```text
 NT120-Network-Intrusion-Detection-ML/
 ├── notebooks/
-│   ├── NT120_DoAn_Nhom8_NetworkIntrusionDetection_Colab.ipynb   # ★ Bản đã chạy trên Google Colab, có đủ output (dùng để báo cáo)
-│   ├── NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb         # Bản nguồn của notebook báo cáo (13 mục, không kèm output)
+│   ├── NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb         # ★ Bản báo cáo: chạy trên toàn bộ dữ liệu, có đủ output
+│   ├── NT120_DoAn_Nhom8_NetworkIntrusionDetection_Colab.ipynb   # Bản chạy trước đó trên Google Colab với mẫu ≤ 20.000 flow / nhóm
 │   ├── 01_Dataset_EDA.ipynb           # Mục 3   : kiểm tra dataset, EDA            → lưu mẫu df
 │   ├── 02_Preprocessing.ipynb         # Mục 4   : làm sạch, chia tập               → lưu results/splits/
 │   ├── 03_HistGradientBoosting.ipynb  # Mục 5.3.2: huấn luyện HGB                  → lưu mô hình
@@ -60,18 +60,19 @@ NT120-Network-Intrusion-Detection-ML/
 └── README.md
 ```
 
-**Notebook dùng để báo cáo** là [`NT120_DoAn_Nhom8_NetworkIntrusionDetection_Colab.ipynb`](notebooks/NT120_DoAn_Nhom8_NetworkIntrusionDetection_Colab.ipynb): đủ 13 mục theo mẫu của giảng viên, đã *Run all* trên Google Colab và lưu kèm toàn bộ bảng, biểu đồ.
-`NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb` là bản nguồn không kèm output.
-Các notebook `01`–`05` là notebook làm việc theo phân công, code được tách nguyên văn từ bản chính và cho kết quả giống hệt.
+**Notebook dùng để báo cáo** là [`NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb`](notebooks/NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb): đủ 13 mục theo mẫu của giảng viên, chạy trên toàn bộ dữ liệu (CPU, máy cục bộ) và lưu kèm toàn bộ bảng, biểu đồ.
+`NT120_DoAn_Nhom8_NetworkIntrusionDetection_Colab.ipynb` là bản chạy trước đó trên Google Colab với mẫu tối đa 20.000 flow mỗi nhóm.
+Các notebook `01`–`05`, `src/` và `scripts/` là phần làm việc theo phân công, dùng cùng cấu hình lấy mẫu 20.000 flow mỗi nhóm.
 
 ## Cách chạy
 
 ### Cách 1 — Google Colab (khuyến nghị)
 
 1. Tải `MachineLearningCSV.zip` từ [trang CIC-IDS2017](https://www.unb.ca/cic/datasets/ids-2017.html), giải nén và tải 8 file CSV lên
-   `MyDrive/NT120/CICIDS2017/MachineLearningCSV/` (chi tiết ở [data/README.md](data/README.md)).
+   `MyDrive/NT120-Group8/data/raw/` cho notebook báo cáo, hoặc `MyDrive/NT120/CICIDS2017/MachineLearningCSV/` cho các notebook `01`–`05` (chi tiết ở [data/README.md](data/README.md)).
 2. Mở [notebooks/NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb](notebooks/NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb) bằng Colab
-   → **Runtime → Run all** → cấp quyền Google Drive khi được hỏi. Toàn bộ notebook chạy trong vài phút trên CPU, không cần GPU.
+   → **Runtime → Run all** → cấp quyền Google Drive khi được hỏi. Không cần GPU. Notebook báo cáo dùng toàn bộ dữ liệu nên cần nhiều RAM;
+   nếu Colab không đủ, đặt `MAX_ROWS_PER_CLASS = 20_000` (kết quả khi đó tương ứng với bản lấy mẫu).
 
 **Chạy các notebook làm việc** (tùy chọn): mỗi notebook *Run all* theo thứ tự dưới đây; dữ liệu được bàn giao qua `MyDrive/NT120/results/`.
 
@@ -119,9 +120,34 @@ python scripts/train.py --max-rows-per-class 10000       # chạy nhanh hơn
 
 ### Mô hình
 
+**Chạy trên toàn bộ dữ liệu — kết quả dùng để báo cáo** (scikit-learn 1.10.0, NumPy 2.5.5, Pandas 3.1.2, máy cục bộ).
+2.522.362 flow sau khi loại bản ghi trùng; validation 378.354 flow, test 378.355 flow (seed 42).
+
+| Mô hình | Macro F1 (val) | Accuracy (val) | Macro F1 (test) | Accuracy (test) |
+|---|---|---|---|---|
+| **HistGradientBoosting** (được chọn) | **0,9683** | 0,9983 | **0,9797** | 0,9984 |
+| Random Forest | 0,9607 | 0,9989 | 0,9759 | 0,9989 |
+| Dummy (most frequent) | 0,1513 | 0,8312 | — | — |
+
+Kết quả theo từng nhóm của HistGradientBoosting trên test:
+
+| Nhóm | Precision | Recall | F1 | Support |
+|---|---|---|---|---|
+| BENIGN | 1,0000 | 0,9981 | 0,9990 | 314.473 |
+| Brute Force | 0,9985 | 0,9993 | 0,9989 | 1.373 |
+| DoS/DDoS | 0,9940 | 0,9999 | 0,9969 | 48.265 |
+| Infiltration | 0,8333 | 1,0000 | 0,9091 | 5 |
+| Other Attack | 0,9773 | 0,9996 | 0,9883 | 13.918 |
+| Web Attack | 0,9815 | 0,9907 | 0,9860 | 321 |
+
+- Flow tấn công bị dự đoán thành `BENIGN` trên test: HistGradientBoosting 2, Random Forest 126. Ngược lại, HistGradientBoosting báo nhầm 606 flow `BENIGN`, Random Forest 265.
+- Kiểm tra overfitting: macro F1 train 0,9731 so với validation 0,9683 (chênh lệch 0,0049).
+
+#### Các lần chạy trước với mẫu ≤ 20.000 flow / nhóm
+
 Mẫu 66.306 flow sau làm sạch; validation và test mỗi tập 9.946 flow (seed 42).
 
-**Chạy trên Google Colab** (scikit-learn 1.6.1, NumPy 2.4.6, Pandas 2.2.3) — kết quả dùng để báo cáo:
+**Chạy trên Google Colab** (scikit-learn 1.6.1, NumPy 2.4.6, Pandas 2.2.3):
 
 | Mô hình | Macro F1 (val) | Accuracy (val) | Macro F1 (test) | Accuracy (test) |
 |---|---|---|---|---|
@@ -138,7 +164,7 @@ chỉ số lệch tối đa khoảng 0,0002 và cùng chọn HistGradientBoostin
 | Random Forest | 0,9828 | 0,9977 | 0,9552 | 0,9968 |
 | Dummy (most frequent) | 0,0766 | 0,2984 | — | — |
 
-Kết quả theo từng nhóm của HistGradientBoosting trên test (lần chạy cục bộ):
+Kết quả theo từng nhóm của HistGradientBoosting trên test (lần chạy cục bộ, có lấy mẫu):
 
 | Nhóm | Precision | Recall | F1 | Support |
 |---|---|---|---|---|
@@ -152,12 +178,12 @@ Kết quả theo từng nhóm của HistGradientBoosting trên test (lần chạ
 - Chênh lệch giữa hai mô hình chủ yếu nằm ở lớp hiếm `Infiltration`: Random Forest phát hiện 3/5 flow, HistGradientBoosting phát hiện 5/5.
 - Kiểm tra overfitting: macro F1 train 0,9995 so với validation 0,9836 trên Colab (chênh lệch 0,0158); chạy cục bộ là 0,9838 (0,0157).
 
-Bảng đầy đủ nằm trong `results/metrics/` và mục 6–7 của notebook báo cáo.
+Bảng đầy đủ của lần chạy toàn bộ dữ liệu nằm ở mục 6–7 của notebook báo cáo; `results/metrics/` thuộc lần chạy có lấy mẫu.
 
 ## Hạn chế
 
-- Lấy mẫu tối đa 20.000 flow mỗi nhóm để vừa RAM Colab → metric phản ánh mẫu thực nghiệm, không phải toàn bộ ~2,8 triệu flow;
-  trong nhóm `Other Attack`, `PortScan` lấn át nên mẫu chỉ còn 231 / 1.966 flow `Bot` và 1 / 11 flow `Heartbleed`.
+- Nhóm `Other Attack` chủ yếu là `PortScan`; `Bot` (1.966 flow) và `Heartbleed` (11 flow) chiếm tỷ lệ rất nhỏ nên chưa được đánh giá riêng.
+- Chưa huấn luyện phiên bản không dùng trọng số lớp để đo riêng tác dụng của trọng số.
 - `Infiltration` chỉ có 36 flow (5 flow trên test) nên chỉ số của lớp này dao động mạnh.
 - Phần lớn nhóm tấn công gắn với đúng một cổng đích (DoS/DDoS, Web Attack → 80; FTP → 21; SSH → 22); giữ `Destination Port` có thể khiến mô hình học theo kịch bản ghi thay vì hành vi luồng.
 - CIC-IDS2017 là benchmark trong môi trường cố định; chưa kiểm chứng trên dữ liệu khác (CIC-IDS2018…), chưa dùng cross-validation hay nhiều seed.
