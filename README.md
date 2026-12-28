@@ -32,7 +32,8 @@ Phân loại đa lớp các luồng mạng (flow) trong bộ dữ liệu [CIC-ID
 ```text
 NT120-Network-Intrusion-Detection-ML/
 ├── notebooks/
-│   ├── NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb   # ★ Notebook báo cáo nộp thầy (13 mục, chạy độc lập)
+│   ├── NT120_DoAn_Nhom8_NetworkIntrusionDetection_Colab.ipynb   # ★ Bản đã chạy trên Google Colab, có đủ output (dùng để báo cáo)
+│   ├── NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb         # Bản nguồn của notebook báo cáo (13 mục, không kèm output)
 │   ├── 01_Dataset_EDA.ipynb           # Mục 3   : kiểm tra dataset, EDA            → lưu mẫu df
 │   ├── 02_Preprocessing.ipynb         # Mục 4   : làm sạch, chia tập               → lưu results/splits/
 │   ├── 03_HistGradientBoosting.ipynb  # Mục 5.3.2: huấn luyện HGB                  → lưu mô hình
@@ -59,7 +60,8 @@ NT120-Network-Intrusion-Detection-ML/
 └── README.md
 ```
 
-**Notebook nộp thầy** là `NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb`: chứa đầy đủ 13 mục theo mẫu của giảng viên và tự chạy được từ đầu đến cuối.
+**Notebook dùng để báo cáo** là [`NT120_DoAn_Nhom8_NetworkIntrusionDetection_Colab.ipynb`](notebooks/NT120_DoAn_Nhom8_NetworkIntrusionDetection_Colab.ipynb): đủ 13 mục theo mẫu của giảng viên, đã *Run all* trên Google Colab và lưu kèm toàn bộ bảng, biểu đồ.
+`NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb` là bản nguồn không kèm output.
 Các notebook `01`–`05` là notebook làm việc theo phân công, code được tách nguyên văn từ bản chính và cho kết quả giống hệt.
 
 ## Cách chạy
@@ -119,13 +121,24 @@ python scripts/train.py --max-rows-per-class 10000       # chạy nhanh hơn
 
 Mẫu 66.306 flow sau làm sạch; validation và test mỗi tập 9.946 flow (seed 42).
 
+**Chạy trên Google Colab** (scikit-learn 1.6.1, NumPy 2.4.6, Pandas 2.2.3) — kết quả dùng để báo cáo:
+
+| Mô hình | Macro F1 (val) | Accuracy (val) | Macro F1 (test) | Accuracy (test) |
+|---|---|---|---|---|
+| **HistGradientBoosting** (được chọn) | **0,9836** | 0,9983 | **0,9840** | 0,9986 |
+| Random Forest | 0,9828 | 0,9977 | 0,9553 | 0,9969 |
+| Dummy (most frequent) | 0,0766 | 0,2984 | — | — |
+
+**Chạy cục bộ để đối chiếu** (scikit-learn 1.9.1) — các bảng trong `results/metrics/` thuộc lần chạy này. Hai lần chạy dùng cùng dữ liệu, seed và cách chia tập;
+chỉ số lệch tối đa khoảng 0,0002 và cùng chọn HistGradientBoosting.
+
 | Mô hình | Macro F1 (val) | Accuracy (val) | Macro F1 (test) | Accuracy (test) |
 |---|---|---|---|---|
 | **HistGradientBoosting** (được chọn) | **0,9838** | 0,9985 | **0,9839** | 0,9984 |
 | Random Forest | 0,9828 | 0,9977 | 0,9552 | 0,9968 |
 | Dummy (most frequent) | 0,0766 | 0,2984 | — | — |
 
-Kết quả theo từng nhóm của HistGradientBoosting trên test:
+Kết quả theo từng nhóm của HistGradientBoosting trên test (lần chạy cục bộ):
 
 | Nhóm | Precision | Recall | F1 | Support |
 |---|---|---|---|---|
@@ -137,7 +150,7 @@ Kết quả theo từng nhóm của HistGradientBoosting trên test:
 | Web Attack | 1,0000 | 1,0000 | 1,0000 | 321 |
 
 - Chênh lệch giữa hai mô hình chủ yếu nằm ở lớp hiếm `Infiltration`: Random Forest phát hiện 3/5 flow, HistGradientBoosting phát hiện 5/5.
-- Kiểm tra overfitting: macro F1 train 0,9995 so với validation 0,9838 (chênh lệch 0,0157).
+- Kiểm tra overfitting: macro F1 train 0,9995 so với validation 0,9836 trên Colab (chênh lệch 0,0158); chạy cục bộ là 0,9838 (0,0157).
 
 Bảng đầy đủ nằm trong `results/metrics/` và mục 6–7 của notebook báo cáo.
 
