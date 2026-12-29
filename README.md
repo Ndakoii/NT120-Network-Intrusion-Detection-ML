@@ -138,10 +138,14 @@ HGB: HistGradientBoosting, RF: Random Forest.
 
 ![Confusion matrix chuẩn hóa của HistGradientBoosting trên test](results/figures/confusion_matrix_test_HistGradientBoosting.png)
 
+Theo nhãn gốc ([07_Error_Analysis](notebooks/07_Error_Analysis.ipynb)), lỗi bỏ sót của Random Forest tập trung ở `DoS Hulk` (56 flow) và `Bot` (45 / 298 flow). HistGradientBoosting nhận đúng cả 298 flow `Bot`. Có 277 flow bị cả hai mô hình dự đoán sai.
+
+![Số lỗi trên test theo loại](results/figures/error_types_test.png)
+
 ### 5.4 Nhận xét
 
 - **Hai mô hình sai theo hai kiểu khác nhau.** Random Forest có ít lỗi hơn và ít báo nhầm hơn; HistGradientBoosting bỏ sót ít tấn công hơn. Với phát hiện xâm nhập, bỏ sót thường nguy hiểm hơn báo nhầm.
-- **Chưa thể kết luận mô hình nào vượt trội.** Chênh lệch macro F1 trên test chỉ là 0,0038 và phần lớn đến từ `Infiltration`, nhóm chỉ có 5 flow trong test.
+- **Chưa thể kết luận mô hình nào vượt trội.** Chênh lệch macro F1 trên test chỉ là 0,0038 và 89% đến từ `Infiltration`, nhóm chỉ có 5 flow trong test. Nếu bỏ nhóm này, hai mô hình gần bằng nhau (0,9938 và 0,9934).
 - **Chưa thấy overfitting đáng kể.** Macro F1 của HistGradientBoosting trên train là 0,9731, chênh 0,0049 so với validation.
 
 ## 6. Hạn chế và hướng phát triển
@@ -150,7 +154,7 @@ HGB: HistGradientBoosting, RF: Random Forest.
 
 - Giữ `Destination Port` có thể khiến mô hình học theo cổng của kịch bản ghi thay vì hành vi luồng; nhóm chưa thử bỏ cột này để đo ảnh hưởng.
 - `Infiltration` chỉ có 36 flow nên chỉ số của nhóm này dao động mạnh.
-- `Other Attack` chủ yếu là `PortScan`; `Bot` (1.966 flow gốc) và `Heartbleed` (11 flow) chưa được đánh giá riêng.
+- `Other Attack` chủ yếu là `PortScan`; `Bot` (1.966 flow gốc) và `Heartbleed` (11 flow) không có chỉ số riêng trong bài toán sáu nhóm.
 - Chưa huấn luyện phiên bản không dùng trọng số lớp để đo riêng tác dụng của trọng số.
 - Chưa tinh chỉnh siêu tham số, chưa dùng cross-validation hay nhiều seed.
 - Chưa kiểm chứng trên bộ dữ liệu khác hoặc mạng thật.
@@ -174,12 +178,14 @@ NT120-Network-Intrusion-Detection-ML/
 │   ├── 02_Preprocessing.ipynb         # Mục 4: làm sạch, chia tập
 │   ├── 03_HistGradientBoosting.ipynb  # Mục 5.3.2: huấn luyện HistGradientBoosting
 │   ├── 04_RandomForest.ipynb          # Mục 5.3.1: huấn luyện Random Forest
-│   └── 05_Model_Comparison.ipynb      # Mục 5.2, 5.4, 6, 7, 11: so sánh, đánh giá test
+│   ├── 05_Model_Comparison.ipynb      # Mục 5.2, 5.4, 6, 7, 11: so sánh, đánh giá test
+│   ├── 06_Dummy_Baseline.ipynb        # Mục 6.4: Dummy theo từng nhóm, so với hai mô hình
+│   └── 07_Error_Analysis.ipynb        # Phân tích lỗi trên test theo nhãn gốc
 ├── docs/slides/
 │   └── NT120_Nhom8_Slide.pptx         # Slide thuyết trình (31 slide, có ghi chú)
 ├── results/
-│   ├── figures/                       # Biểu đồ EDA và confusion matrix
-│   └── metrics/                       # Bảng EDA (eda_*.csv), kết quả validation và test
+│   ├── figures/                       # Biểu đồ EDA, confusion matrix, phân tích lỗi
+│   └── metrics/                       # Bảng EDA (eda_*), kết quả validation, test, phân tích lỗi (error_*)
 ├── src/nids/                          # Pipeline tách module
 │   ├── config.py                      # Seed, đường dẫn, tham số chia tập
 │   ├── data.py                        # Đọc CSV theo chunk, ánh xạ nhãn, lấy mẫu
@@ -193,7 +199,7 @@ NT120-Network-Intrusion-Detection-ML/
 └── README.md
 ```
 
-> **Hai cấu hình dữ liệu.** Notebook báo cáo, slide và `results/` dùng **toàn bộ dữ liệu**. Notebook `01`–`05`, bản `_Colab` và `scripts/train.py` là phần làm việc trước đó, lấy mẫu tối đa **20.000 flow mỗi nhóm** (66.306 flow sau làm sạch), nên số liệu bên trong khác với mục 5. Ví dụ ở bản `_Colab`, HistGradientBoosting đạt macro F1 0,9840 và Random Forest đạt 0,9553 trên test 9.946 flow.
+> **Dữ liệu dùng trong repo.** Notebook báo cáo, các notebook `01`–`07`, `scripts/train.py`, slide và `results/` đều dùng **toàn bộ dữ liệu**. Các notebook `01`–`07` được chạy độc lập với notebook báo cáo, cho kết quả trùng khớp; chỉ thời gian huấn luyện khác vì phụ thuộc phần cứng. Riêng bản `_Colab` là lần chạy trước, lấy mẫu tối đa 20.000 flow mỗi nhóm, nên số liệu bên trong khác với mục 5.
 
 ## 8. Cách chạy
 
@@ -221,7 +227,9 @@ Chọn **Restart & Run All**. Notebook dùng toàn bộ dữ liệu nên cần n
 
 Nếu mở bằng Google Colab, đặt 8 file CSV vào `MyDrive/NT120-Group8/data/raw/` rồi chọn **Runtime → Run all**. Không cần GPU.
 
-### 8.3 Notebook làm việc `01`–`05` (tùy chọn)
+### 8.3 Notebook làm việc `01`–`07` (tùy chọn)
+
+Bộ notebook này tách pipeline thành từng bước, dữ liệu được bàn giao qua `results/splits/` và `models/`.
 
 | Thứ tự | Notebook | Cần chạy trước |
 |---|---|---|
@@ -229,19 +237,20 @@ Nếu mở bằng Google Colab, đặt 8 file CSV vào `MyDrive/NT120-Group8/dat
 | 2 | `02_Preprocessing` | 01 |
 | 3 | `03_HistGradientBoosting`, `04_RandomForest` (thứ tự tùy ý) | 02 |
 | 4 | `05_Model_Comparison` | 02, 03, 04 |
+| 5 | `06_Dummy_Baseline`, `07_Error_Analysis` (thứ tự tùy ý) | 02, 05 |
 
 Trên Google Colab, các notebook này đọc dữ liệu từ `MyDrive/NT120/CICIDS2017/MachineLearningCSV/`.
 
 ### 8.4 Script
 
 ```bash
-python scripts/train.py                               # mặc định tối đa 20.000 flow / nhóm
+python scripts/train.py                               # mặc định dùng toàn bộ dữ liệu
 python scripts/train.py --data-dir data/raw           # nếu CSV nằm thẳng trong data/raw/
-python scripts/train.py --max-rows-per-class 10000    # chạy nhanh hơn
+python scripts/train.py --max-rows-per-class 10000    # lấy mẫu để chạy nhanh, số liệu sẽ khác
 python scripts/train.py --results-dir results_sample  # ghi kết quả ra thư mục khác
 ```
 
-> Mặc định, notebook `01`–`05` và script ghi đè file cùng tên trong `results/`. Muốn lấy lại kết quả của báo cáo, chạy `git checkout -- results/`.
+> Mặc định, notebook `01`–`07` và script ghi đè file cùng tên trong `results/`. Muốn lấy lại kết quả của báo cáo, chạy `git checkout -- results/`.
 
 ## 9. Tài liệu tham khảo
 
