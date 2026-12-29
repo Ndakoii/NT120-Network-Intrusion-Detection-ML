@@ -173,7 +173,7 @@ Theo nhãn gốc ([07_Error_Analysis](notebooks/07_Error_Analysis.ipynb)), lỗi
 NT120-Network-Intrusion-Detection-ML/
 ├── notebooks/
 │   ├── NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb         # ★ Bản báo cáo: toàn bộ dữ liệu, có đủ output
-│   ├── NT120_DoAn_Nhom8_NetworkIntrusionDetection_Colab.ipynb   # Bản chạy trước, lấy mẫu ≤ 20.000 flow / nhóm
+│   ├── NT120_DoAn_Nhom8_NetworkIntrusionDetection_Colab.ipynb   # Bản để mở trên Google Colab, cùng nội dung với notebook báo cáo
 │   ├── 01_Dataset_EDA.ipynb           # Mục 3: kiểm tra dataset, EDA
 │   ├── 02_Preprocessing.ipynb         # Mục 4: làm sạch, chia tập
 │   ├── 03_HistGradientBoosting.ipynb  # Mục 5.3.2: huấn luyện HistGradientBoosting
@@ -199,7 +199,7 @@ NT120-Network-Intrusion-Detection-ML/
 └── README.md
 ```
 
-> **Dữ liệu dùng trong repo.** Notebook báo cáo, các notebook `01`–`07`, `scripts/train.py`, slide và `results/` đều dùng **toàn bộ dữ liệu**. Các notebook `01`–`07` được chạy độc lập với notebook báo cáo, cho kết quả trùng khớp; chỉ thời gian huấn luyện khác vì phụ thuộc phần cứng. Riêng bản `_Colab` là lần chạy trước, lấy mẫu tối đa 20.000 flow mỗi nhóm, nên số liệu bên trong khác với mục 5.
+> **Dữ liệu dùng trong repo.** Notebook báo cáo, các notebook `01`–`07`, `scripts/train.py`, slide và `results/` đều dùng **toàn bộ dữ liệu**. Các notebook `01`–`07` được chạy độc lập với notebook báo cáo, cho kết quả trùng khớp; chỉ thời gian huấn luyện khác vì phụ thuộc phần cứng. Bản `_Colab` có cùng code, output và số liệu với notebook báo cáo.
 
 ## 8. Cách chạy
 
@@ -225,7 +225,7 @@ jupyter notebook notebooks/NT120_DoAn_Nhom8_NetworkIntrusionDetection.ipynb
 
 Chọn **Restart & Run All**. Notebook dùng toàn bộ dữ liệu nên cần nhiều RAM; nếu không đủ, đặt `MAX_ROWS_PER_CLASS = 20_000` ở mục 3.2, khi đó kết quả sẽ khác mục 5.
 
-Nếu mở bằng Google Colab, đặt 8 file CSV vào `MyDrive/NT120-Group8/data/raw/` rồi chọn **Runtime → Run all**. Không cần GPU.
+Nếu dùng Google Colab, mở bản `_Colab`, đặt 8 file CSV vào `MyDrive/NT120-Group8/data/raw/` rồi chọn **Runtime → Run all**. Không cần GPU.
 
 ### 8.3 Notebook làm việc `01`–`07` (tùy chọn)
 
