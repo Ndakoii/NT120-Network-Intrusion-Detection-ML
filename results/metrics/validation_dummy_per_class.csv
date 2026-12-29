@@ -1,0 +1,7 @@
+Mô hình,Nhóm nhãn,Precision,Recall,F1-score,Support
+Dummy (most frequent),BENIGN,0.8311581217589876,1.0,0.9077950307869508,314472
+Dummy (most frequent),Brute Force,0.0,0.0,0.0,1373
+Dummy (most frequent),DoS/DDoS,0.0,0.0,0.0,48264
+Dummy (most frequent),Infiltration,0.0,0.0,0.0,6
+Dummy (most frequent),Other Attack,0.0,0.0,0.0,13917
+Dummy (most frequent),Web Attack,0.0,0.0,0.0,322
