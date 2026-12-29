@@ -1,0 +1,16 @@
+Nhãn gốc,Nhóm,Số flow test,HistGradientBoosting: số lỗi,HistGradientBoosting: đoán thành BENIGN,Random Forest: số lỗi,Random Forest: đoán thành BENIGN
+BENIGN,BENIGN,314473,606,0,265,0
+DoS Hulk,DoS/DDoS,25849,4,0,57,56
+DDoS,DoS/DDoS,19270,0,0,7,7
+PortScan,Other Attack,13618,6,0,8,1
+DoS GoldenEye,DoS/DDoS,1554,1,1,2,2
+FTP-Patator,Brute Force,890,1,0,1,0
+DoS slowloris,DoS/DDoS,834,0,0,0,0
+DoS Slowhttptest,DoS/DDoS,758,2,1,1,0
+SSH-Patator,Brute Force,483,0,0,4,4
+Bot,Other Attack,298,0,0,45,45
+Web Attack - Brute Force,Web Attack,228,1,0,4,4
+Web Attack - XSS,Web Attack,88,1,0,4,4
+Infiltration,Infiltration,5,0,0,1,1
+Web Attack - Sql Injection,Web Attack,5,1,0,2,1
+Heartbleed,Other Attack,2,0,0,1,1

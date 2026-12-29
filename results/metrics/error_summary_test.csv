@@ -1,0 +1,3 @@
+Mô hình,Báo nhầm,Bỏ sót,Nhầm nhóm,Tổng lỗi,Tỷ lệ báo nhầm (%),Tỷ lệ phát hiện tấn công (%)
+HistGradientBoosting,606,2,15,623,0.19270334814117587,99.99686922763846
+Random Forest,265,126,11,402,0.08426796577130628,99.80276134122288
