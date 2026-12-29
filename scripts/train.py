@@ -32,7 +32,8 @@ from nids.preprocessing import clean_dataset, split_dataset  # noqa: E402
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--data-dir", type=Path, default=config.DATA_DIR)
-    p.add_argument("--max-rows-per-class", type=int, default=config.MAX_ROWS_PER_CLASS)
+    p.add_argument("--max-rows-per-class", type=int, default=config.MAX_ROWS_PER_CLASS,
+                   help="Giới hạn số flow mỗi nhóm; bỏ trống để dùng toàn bộ dữ liệu")
     p.add_argument("--chunk-size", type=int, default=config.CHUNK_SIZE)
     p.add_argument("--seed", type=int, default=config.SEED)
     p.add_argument("--results-dir", type=Path, default=config.RESULTS_DIR)
@@ -53,7 +54,7 @@ def main() -> None:
         args.data_dir, args.chunk_size, args.max_rows_per_class, args.seed
     )
     raw_counts.to_csv(metrics_dir / "raw_label_distribution.csv", index=False)
-    print(f"\nMẫu giới hạn: {len(df):,} dòng")
+    print(f"\nDữ liệu đưa vào mô hình: {len(df):,} dòng")
 
     # 2) Tiền xử lý + chia tập
     X, y = clean_dataset(df)

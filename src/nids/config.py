@@ -13,7 +13,7 @@ MODELS_DIR = PROJECT_ROOT / "models"
 
 # Đọc dữ liệu
 CHUNK_SIZE = 100_000
-MAX_ROWS_PER_CLASS = 20_000
+MAX_ROWS_PER_CLASS = None  # None: giữ toàn bộ flow; đặt số nguyên để giới hạn mỗi nhóm
 
 # Chia tập: 70% train / 15% validation / 15% test
 TEST_VAL_SIZE = 0.30

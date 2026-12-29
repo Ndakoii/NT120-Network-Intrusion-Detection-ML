@@ -1,4 +1,4 @@
-"""Nạp CIC-IDS2017 theo chunk, đếm nhãn gốc và lấy mẫu giới hạn theo nhóm."""
+"""Nạp CIC-IDS2017 theo chunk, đếm nhãn gốc, giữ toàn bộ flow hoặc lấy mẫu theo nhóm (tùy chọn)."""
 from __future__ import annotations
 
 from collections import Counter
@@ -48,15 +48,15 @@ def list_csv_files(data_dir: Path) -> list[Path]:
 def load_sampled_dataset(
     data_dir: Path,
     chunk_size: int = CHUNK_SIZE,
-    max_rows_per_class: int = MAX_ROWS_PER_CLASS,
+    max_rows_per_class: int | None = MAX_ROWS_PER_CLASS,
     seed: int = SEED,
     verbose: bool = True,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Đọc toàn bộ CSV theo chunk.
 
     Trả về:
-        df: mẫu giới hạn tối đa ``max_rows_per_class`` dòng cho mỗi nhóm nhãn
-            (random-priority sampling, giữ nguyên cột gốc).
+        df: toàn bộ flow nếu ``max_rows_per_class`` là None; ngược lại là mẫu tối đa
+            chừng đó dòng cho mỗi nhóm nhãn (random-priority sampling). Giữ nguyên cột gốc.
         raw_label_counts_df: phân bố nhãn gốc trên TOÀN BỘ CSV (trước khi lấy mẫu).
     """
     rng = np.random.default_rng(seed)
@@ -89,11 +89,12 @@ def load_sampled_dataset(
 
             for category, group in valid_chunk.groupby("__category", sort=False):
                 group = group.copy()
-                group["__priority"] = rng.random(len(group))
+                if max_rows_per_class is not None:
+                    group["__priority"] = rng.random(len(group))
                 previous = reservoirs.get(category)
                 if previous is not None:
                     group = pd.concat([previous, group], ignore_index=True, sort=False)
-                if len(group) > max_rows_per_class:
+                if max_rows_per_class is not None and len(group) > max_rows_per_class:
                     group = group.nsmallest(max_rows_per_class, "__priority")
                 reservoirs[category] = group
 
